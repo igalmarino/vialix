@@ -237,10 +237,11 @@ class NavigationViewModel(
         }
 
         // A route preview is only as good as the options it was fetched with: re-request it when
-        // the user changes anything the routing server cares about. Active guidance is left alone.
+        // the user changes anything the routing server cares about: the profile and the request
+        // options built from the settings (language, units, avoidances). Active guidance is left alone.
         viewModelScope.launch {
             settings.state
-                .map { Triple(it.resolvedLanguageTag(), it.routingProfile, it.units) }
+                .map { it.routingProfile to ValhallaRouteProvider.optionsJson(it, alternates = 0) }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect {

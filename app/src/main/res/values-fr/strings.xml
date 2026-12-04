@@ -71,6 +71,14 @@
     <string name="profile_bicycle">Vélo</string>
     <string name="profile_walking">À pied</string>
     <string name="setting_units">Unités</string>
+    <string name="setting_avoid_highways">Éviter les autoroutes</string>
+    <string name="setting_avoid_tolls">Éviter les péages</string>
+    <string name="setting_avoid_ferries">Éviter les ferries</string>
+    <string name="route_options">Options d\'itinéraire</string>
+    <string name="avoid_heading">Sans :</string>
+    <string name="avoid_highways_short">Autoroutes</string>
+    <string name="avoid_tolls_short">Péages</string>
+    <string name="avoid_ferries_short">Ferries</string>
     <string name="units_metric">Kilomètres</string>
     <string name="units_imperial">Miles</string>
     <string name="setting_theme">Thème</string>

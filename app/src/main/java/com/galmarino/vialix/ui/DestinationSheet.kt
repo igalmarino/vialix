@@ -33,7 +33,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -49,6 +52,7 @@ import com.galmarino.vialix.navigation.RoutePreview
 import com.galmarino.vialix.navigation.arrivalTime
 import com.galmarino.vialix.navigation.durationSeconds
 import com.galmarino.vialix.navigation.viaName
+import com.galmarino.vialix.settings.Avoidance
 import com.stadiamaps.ferrostar.ui.formatters.DistanceFormatter
 import com.stadiamaps.ferrostar.ui.formatters.DurationFormatter
 import java.time.LocalDateTime
@@ -60,7 +64,8 @@ import uniffi.ferrostar.Route
 
 /**
  * What the bottom sheet shows once a destination is chosen (long-press, search result, Home/Work
- * chip or recent): where we are going, how to get there (car / bicycle / walking), how far/long
+ * chip or recent): where we are going, how to get there (car / bicycle / walking, then a row
+ * that opens the route options and names the active avoidances), how far/long
  * the route is and when it arrives, the alternatives Valhalla offered (as chips, when there is more
  * than one route), then Start; the header close button cancels the preview. A failed request is shown here with a Retry rather than as
  * a snackbar. The sheet itself is owned by `NavigationScreen`; this is only its content.
@@ -74,16 +79,22 @@ fun RoutePreviewSheetContent(
     destination: Destination,
     preview: RoutePreview,
     routingProfile: String,
+    avoidances: Map<Avoidance, Boolean>,
     distanceFormatter: DistanceFormatter,
     durationFormatter: DurationFormatter,
     clockFormatter: DateTimeFormatter,
     onProfileSelected: (String) -> Unit,
+    onAvoidanceChanged: (Avoidance, Boolean) -> Unit,
     onRouteSelected: (Int) -> Unit,
     onRetry: () -> Unit,
     onStartNavigation: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showOptions by rememberSaveable { mutableStateOf(false) }
+    if (showOptions) RouteOptionsDialog(avoidances, onAvoidanceChanged, onDismiss = { showOptions = false })
+    val activeAvoidances = avoidances.filterValues { it }.keys.toList()
+
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
         // A bounded parent gives the body the remaining space after measuring the fixed footer.
         // fill=false lets short previews keep their natural height instead of occupying the cap.
@@ -132,6 +143,8 @@ fun RoutePreviewSheetContent(
                     }
                 }
             }
+
+            RouteOptionsRow(activeAvoidances, onClick = { showOptions = true })
 
             Row(modifier = Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 when (preview) {
@@ -245,7 +258,7 @@ private fun RouteSummary(
 private const val CLOCK_TICK_MS = 30_000L
 
 /** Material's minimum touch target. */
-private val MIN_TOUCH_TARGET = 48.dp
+internal val MIN_TOUCH_TARGET = 48.dp
 
 /**
  * "52.52000, 13.40500": the fallback label for a long-pressed point with no address. Always with a

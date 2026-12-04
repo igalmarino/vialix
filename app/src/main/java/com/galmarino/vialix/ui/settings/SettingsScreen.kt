@@ -42,6 +42,7 @@ import com.galmarino.vialix.settings.systemLocale
 import com.galmarino.vialix.settings.systemManagesAppLocale
 import com.galmarino.vialix.ui.ROUTING_PROFILES
 import com.galmarino.vialix.ui.SectionHeaderRow
+import com.galmarino.vialix.ui.labelRes
 import com.galmarino.vialix.voice.SpokenLanguage
 import java.util.Locale
 
@@ -108,6 +109,9 @@ fun SettingsScreen(settings: NavSettings, showDeveloperOptions: Boolean, onBack:
                 supportingContent = { Text(stringResource(state.units.labelRes())) },
                 modifier = Modifier.clickable(role = Role.Button) { picker = Picker.Units },
             )
+            state.offeredAvoidances.forEach { avoidance ->
+                SwitchRow(stringResource(avoidance.labelRes()), state.avoids(avoidance)) { settings.setAvoid(avoidance, it) }
+            }
 
             HorizontalDivider()
 
@@ -207,6 +211,16 @@ fun SettingsScreen(settings: NavSettings, showDeveloperOptions: Boolean, onBack:
 
         null -> Unit
     }
+}
+
+/** A row that is itself the switch, like the voice guidance one. */
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    ListItem(
+        headlineContent = { Text(label) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+    )
 }
 
 /** The same list subheader as the search screen's recents header. */

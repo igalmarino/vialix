@@ -18,6 +18,12 @@ data class Settings(
     /** Valhalla costing model: `auto`, `bicycle`, `pedestrian`, ... */
     val routingProfile: String = "auto",
     val units: DistanceUnits = DistanceUnits.METRIC,
+    /** Route around motorways where Valhalla can; only the motor profiles honour it. */
+    val avoidHighways: Boolean = false,
+    /** Route around toll roads where Valhalla can; only the motor profiles honour it. */
+    val avoidTolls: Boolean = false,
+    /** Route around ferries where Valhalla can; every profile honours it. */
+    val avoidFerries: Boolean = false,
     /**
      * Debug builds only: replay the route instead of using real GPS. Lives here so the Settings
      * screen can toggle it like any other setting, but it is never persisted — a fresh process
@@ -31,6 +37,24 @@ data class Settings(
 ) {
     /** The tag actually sent to Valhalla and handed to the TTS engine. */
     fun resolvedLanguageTag(locale: Locale = Locale.getDefault()): String = languageTag ?: SpokenLanguage.valhallaTag(locale)
+
+    /** Whether the profile can avoid motorways and tolls (Valhalla's motor costings); ferries apply to all. */
+    val avoidsMotorRoads: Boolean get() = routingProfile in MOTOR_COSTINGS
+
+    /** The avoidances the current profile honours, in display order: the Settings screen and the preview sheet both offer these. */
+    val offeredAvoidances: List<Avoidance> get() = if (avoidsMotorRoads) Avoidance.entries else listOf(Avoidance.FERRIES)
+
+    fun avoids(avoidance: Avoidance): Boolean = when (avoidance) {
+        Avoidance.HIGHWAYS -> avoidHighways
+        Avoidance.TOLLS -> avoidTolls
+        Avoidance.FERRIES -> avoidFerries
+    }
+
+    fun withAvoidance(avoidance: Avoidance, avoid: Boolean): Settings = when (avoidance) {
+        Avoidance.HIGHWAYS -> copy(avoidHighways = avoid)
+        Avoidance.TOLLS -> copy(avoidTolls = avoid)
+        Avoidance.FERRIES -> copy(avoidFerries = avoid)
+    }
 
     /**
      * Whether the app should draw itself dark, given whether the system currently is. The one
@@ -57,9 +81,15 @@ data class Settings(
                 routingProfile = stored.routingProfile?.takeUnless { it in RETIRED_ROUTING_PROFILES } ?: defaultRoutingProfile,
                 units =
                     stored.units?.let { name -> DistanceUnits.entries.firstOrNull { it.name == name } } ?: DistanceUnits.forLocale(locale),
+                avoidHighways = stored.avoidHighways ?: false,
+                avoidTolls = stored.avoidTolls ?: false,
+                avoidFerries = stored.avoidFerries ?: false,
                 themeMode = stored.themeMode?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: ThemeMode.SYSTEM,
                 uiLanguageTag = stored.uiLanguageTag,
             )
+
+        /** Costing models that have `use_highways` and `use_tolls`. */
+        val MOTOR_COSTINGS: Set<String> = setOf("auto", "bus", "taxi", "truck", "motorcycle")
 
         /** Costing models once offered in Settings; a stored choice falls back to the default. */
         val RETIRED_ROUTING_PROFILES: Set<String> = setOf("motorcycle")
@@ -72,9 +102,19 @@ data class StoredSettings(
     val voiceEnabled: Boolean? = null,
     val routingProfile: String? = null,
     val units: String? = null,
+    val avoidHighways: Boolean? = null,
+    val avoidTolls: Boolean? = null,
+    val avoidFerries: Boolean? = null,
     val themeMode: String? = null,
     val uiLanguageTag: String? = null,
 )
+
+/** What a route can be asked to keep away from; see [Settings.offeredAvoidances]. */
+enum class Avoidance {
+    HIGHWAYS,
+    TOLLS,
+    FERRIES,
+}
 
 /** The Appearance setting. */
 enum class ThemeMode {

@@ -61,8 +61,11 @@ cycles free → follow → follow-with-heading; panning the map drops back to fr
 Other apps can hand Vialix a destination through a `geo:` link or a "Directions" button.
 Announcements are spoken through the system text-to-speech engine (make sure one is installed
 under Settings → Accessibility → Text-to-speech) and can be silenced with the mute button in the
-navigation view. The menu icon in the search pill opens **Settings**: guidance language, voice
-on/off, routing profile (car / bicycle / walking), units (km / miles), appearance (system /
+navigation view. The route preview has a *Route options* row for the same avoidances (motorways and tolls by car,
+ferries), which names the ones in force.
+The menu icon in the search pill opens **Settings**: guidance language, voice
+on/off, routing profile (car / bicycle / walking), units (km / miles), avoid motorways, tolls
+(car) and ferries, appearance (system /
 light / dark; the map switches to a night version of the basemap with it) and the app language
 (system default, English, Spanish, German, French or Italian; on Android 13+ this is the same
 setting as the system's per-app language). All of it is remembered.

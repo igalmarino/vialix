@@ -71,6 +71,14 @@
     <string name="profile_bicycle">Bicicleta</string>
     <string name="profile_walking">A pie</string>
     <string name="setting_units">Unidades</string>
+    <string name="setting_avoid_highways">Evitar autopistas</string>
+    <string name="setting_avoid_tolls">Evitar peajes</string>
+    <string name="setting_avoid_ferries">Evitar ferris</string>
+    <string name="route_options">Opciones de ruta</string>
+    <string name="avoid_heading">Evitar:</string>
+    <string name="avoid_highways_short">Autopistas</string>
+    <string name="avoid_tolls_short">Peajes</string>
+    <string name="avoid_ferries_short">Ferris</string>
     <string name="units_metric">Kilómetros</string>
     <string name="units_imperial">Millas</string>
     <string name="setting_theme">Tema</string>
