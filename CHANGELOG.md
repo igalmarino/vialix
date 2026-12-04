@@ -6,6 +6,11 @@ and the project uses [semantic versioning](https://semver.org).
 ## [Unreleased]
 
 ### Added
+- *Avoid motorways*, *Avoid tolls* (car) and *Avoid ferries* (every profile) under Settings >
+  Routing, sent to Valhalla as strong preferences: a route still uses them when there is no other
+  way. In the route preview, a *Route options* row under the car / bicycle / walking switcher opens
+  the same switches and reads *Avoid: Tolls* while one is on; the preview is fetched again when
+  one changes.
 - Current speed during guidance in km/h or mph, with unavailable or stale readings shown as a dash.
 - Repository instructions for Antigravity in AGENTS.md.
 - Open `geo:` links and "Directions" requests from other apps: a coordinate previews the route,

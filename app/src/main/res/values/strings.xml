@@ -73,6 +73,14 @@
     <string name="profile_bicycle">Cycle</string>
     <string name="profile_walking">Walk</string>
     <string name="setting_units">Units</string>
+    <string name="setting_avoid_highways">Avoid motorways</string>
+    <string name="setting_avoid_tolls">Avoid tolls</string>
+    <string name="setting_avoid_ferries">Avoid ferries</string>
+    <string name="route_options">Route options</string>
+    <string name="avoid_heading">Avoid:</string>
+    <string name="avoid_highways_short">Motorways</string>
+    <string name="avoid_tolls_short">Tolls</string>
+    <string name="avoid_ferries_short">Ferries</string>
     <string name="units_metric">Kilometres</string>
     <string name="units_imperial">Miles</string>
     <string name="setting_theme">Theme</string>

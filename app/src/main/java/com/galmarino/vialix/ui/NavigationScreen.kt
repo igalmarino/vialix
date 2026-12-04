@@ -99,6 +99,7 @@ import com.galmarino.vialix.navigation.NavigationViewModel
 import com.galmarino.vialix.navigation.Notice
 import com.galmarino.vialix.navigation.RouteError
 import com.galmarino.vialix.navigation.ScreenState
+import com.galmarino.vialix.settings.Avoidance
 import com.galmarino.vialix.settings.DistanceUnits
 import com.galmarino.vialix.settings.NavSettings
 import com.galmarino.vialix.ui.theme.LocalDarkTheme
@@ -459,10 +460,12 @@ private fun NavigationMap(
                         previewMaxHeight = previewMaxHeight,
                         screenState = screenState,
                         routingProfile = currentSettings.routingProfile,
+                        avoidances = currentSettings.offeredAvoidances.associateWith(currentSettings::avoids),
                         distanceFormatter = distanceFormatter,
                         durationFormatter = durationFormatter,
                         clockFormatter = clockFormatter,
                         onProfileSelected = settings::setRoutingProfile,
+                        onAvoidanceChanged = settings::setAvoid,
                         onRouteSelected = viewModel::selectRoute,
                         onRetry = viewModel::retryRoute,
                         onStartNavigation = startNavigation,
@@ -622,10 +625,12 @@ private fun SheetContent(
     previewMaxHeight: Dp,
     screenState: ScreenState,
     routingProfile: String,
+    avoidances: Map<Avoidance, Boolean>,
     distanceFormatter: DistanceFormatter,
     durationFormatter: DurationFormatter,
     clockFormatter: DateTimeFormatter,
     onProfileSelected: (String) -> Unit,
+    onAvoidanceChanged: (Avoidance, Boolean) -> Unit,
     onRouteSelected: (Int) -> Unit,
     onRetry: () -> Unit,
     onStartNavigation: () -> Unit,
@@ -645,10 +650,12 @@ private fun SheetContent(
                     destination = destination,
                     preview = screenState.preview,
                     routingProfile = routingProfile,
+                    avoidances = avoidances,
                     distanceFormatter = distanceFormatter,
                     durationFormatter = durationFormatter,
                     clockFormatter = clockFormatter,
                     onProfileSelected = onProfileSelected,
+                    onAvoidanceChanged = onAvoidanceChanged,
                     onRouteSelected = onRouteSelected,
                     onRetry = onRetry,
                     onStartNavigation = onStartNavigation,

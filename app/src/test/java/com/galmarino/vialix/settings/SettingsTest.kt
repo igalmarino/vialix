@@ -130,6 +130,38 @@ class SettingsTest {
     }
 
     @Test
+    fun `avoidances default to off and are restored as stored`() {
+        val restored = restore(StoredSettings())
+        assertEquals(listOf(false, false, false), listOf(restored.avoidHighways, restored.avoidTolls, restored.avoidFerries))
+        val stored = restore(StoredSettings(avoidHighways = true, avoidTolls = false, avoidFerries = true))
+        assertEquals(listOf(true, false, true), listOf(stored.avoidHighways, stored.avoidTolls, stored.avoidFerries))
+    }
+
+    @Test
+    fun `only the motor profiles avoid motorways and tolls`() {
+        assertEquals(true, Settings(routingProfile = "auto").avoidsMotorRoads)
+        assertEquals(true, Settings(routingProfile = "truck").avoidsMotorRoads)
+        assertEquals(false, Settings(routingProfile = "bicycle").avoidsMotorRoads)
+        assertEquals(false, Settings(routingProfile = "pedestrian").avoidsMotorRoads)
+    }
+
+    @Test
+    fun `the offered avoidances follow the profile`() {
+        assertEquals(Avoidance.entries, Settings(routingProfile = "auto").offeredAvoidances)
+        assertEquals(listOf(Avoidance.FERRIES), Settings(routingProfile = "bicycle").offeredAvoidances)
+        assertEquals(listOf(Avoidance.FERRIES), Settings(routingProfile = "pedestrian").offeredAvoidances)
+    }
+
+    @Test
+    fun `each avoidance reads and writes its own flag`() {
+        Avoidance.entries.forEach { avoidance ->
+            val on = Settings().withAvoidance(avoidance, true)
+            assertEquals(listOf(avoidance), Avoidance.entries.filter(on::avoids))
+            assertEquals(Settings(), on.withAvoidance(avoidance, false))
+        }
+    }
+
+    @Test
     fun `valhalla unit names`() {
         assertEquals("kilometers", DistanceUnits.METRIC.valhallaUnits)
         assertEquals("miles", DistanceUnits.IMPERIAL.valhallaUnits)

@@ -41,4 +41,29 @@ class ValhallaOptionsTest {
         val json = JSONObject(ValhallaRouteProvider.optionsJson(settings, alternates = 1))
         assertEquals(setOf("units", "language", "alternates"), json.keys().asSequence().toSet())
     }
+
+    @Test
+    fun `avoided motorways, tolls and ferries become use options of the profile`() {
+        val avoiding = settings.copy(routingProfile = "auto", avoidHighways = true, avoidTolls = true, avoidFerries = true)
+        val auto = costingOptions(avoiding).getJSONObject("auto")
+        assertEquals(0.0, auto.getDouble("use_highways"), 0.0)
+        assertEquals(0.0, auto.getDouble("use_tolls"), 0.0)
+        assertEquals(0.0, auto.getDouble("use_ferry"), 0.0)
+    }
+
+    @Test
+    fun `walking and cycling only avoid ferries`() {
+        val avoiding = settings.copy(routingProfile = "bicycle", avoidHighways = true, avoidTolls = true, avoidFerries = true)
+        val bicycle = costingOptions(avoiding).getJSONObject("bicycle")
+        assertEquals(setOf("use_ferry"), bicycle.keys().asSequence().toSet())
+    }
+
+    @Test
+    fun `no costing options when nothing applies to the profile`() {
+        val avoiding = settings.copy(routingProfile = "pedestrian", avoidHighways = true, avoidTolls = true)
+        assertFalse(JSONObject(ValhallaRouteProvider.optionsJson(avoiding, alternates = 0)).has("costing_options"))
+    }
+
+    private fun costingOptions(settings: Settings): JSONObject =
+        JSONObject(ValhallaRouteProvider.optionsJson(settings, alternates = 0)).getJSONObject("costing_options")
 }

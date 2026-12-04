@@ -71,6 +71,14 @@
     <string name="profile_bicycle">Fahrrad</string>
     <string name="profile_walking">Zu Fuß</string>
     <string name="setting_units">Einheiten</string>
+    <string name="setting_avoid_highways">Autobahnen vermeiden</string>
+    <string name="setting_avoid_tolls">Mautstraßen vermeiden</string>
+    <string name="setting_avoid_ferries">Fähren vermeiden</string>
+    <string name="route_options">Routenoptionen</string>
+    <string name="avoid_heading">Vermeiden:</string>
+    <string name="avoid_highways_short">Autobahnen</string>
+    <string name="avoid_tolls_short">Maut</string>
+    <string name="avoid_ferries_short">Fähren</string>
     <string name="units_metric">Kilometer</string>
     <string name="units_imperial">Meilen</string>
     <string name="setting_theme">Design</string>

@@ -43,6 +43,8 @@ class NavSettings(context: Context, defaults: NavConfig) {
 
     fun setUnits(units: DistanceUnits) = update({ copy(units = units) }) { putString(KEY_UNITS, units.name) }
 
+    fun setAvoid(avoidance: Avoidance, avoid: Boolean) = update({ withAvoidance(avoidance, avoid) }) { putBoolean(avoidance.key, avoid) }
+
     /** Also handed to the system (see [applyAppNightMode]) so the launch window follows the choice. */
     fun setThemeMode(mode: ThemeMode) {
         update({ copy(themeMode = mode) }) { putString(KEY_THEME_MODE, mode.name) }
@@ -96,6 +98,9 @@ class NavSettings(context: Context, defaults: NavConfig) {
             voiceEnabled = if (prefs.contains(KEY_VOICE_ENABLED)) prefs.getBoolean(KEY_VOICE_ENABLED, true) else null,
             routingProfile = prefs.getString(KEY_ROUTING_PROFILE, null),
             units = prefs.getString(KEY_UNITS, null),
+            avoidHighways = storedBoolean(KEY_AVOID_HIGHWAYS),
+            avoidTolls = storedBoolean(KEY_AVOID_TOLLS),
+            avoidFerries = storedBoolean(KEY_AVOID_FERRIES),
             themeMode = prefs.getString(KEY_THEME_MODE, null),
             uiLanguageTag = readAppLocale(appContext, prefs),
         ),
@@ -104,12 +109,24 @@ class NavSettings(context: Context, defaults: NavConfig) {
         locale = Locale.getDefault(),
     )
 
+    private fun storedBoolean(key: String): Boolean? = if (prefs.contains(key)) prefs.getBoolean(key, false) else null
+
+    private val Avoidance.key: String
+        get() = when (this) {
+            Avoidance.HIGHWAYS -> KEY_AVOID_HIGHWAYS
+            Avoidance.TOLLS -> KEY_AVOID_TOLLS
+            Avoidance.FERRIES -> KEY_AVOID_FERRIES
+        }
+
     private companion object {
         const val PREFS_NAME = "settings"
         const val KEY_LANGUAGE = "language_tag"
         const val KEY_VOICE_ENABLED = "voice_enabled"
         const val KEY_ROUTING_PROFILE = "routing_profile"
         const val KEY_UNITS = "units"
+        const val KEY_AVOID_HIGHWAYS = "avoid_highways"
+        const val KEY_AVOID_TOLLS = "avoid_tolls"
+        const val KEY_AVOID_FERRIES = "avoid_ferries"
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_HINT_SHOWN = "first_launch_hint_shown"
     }

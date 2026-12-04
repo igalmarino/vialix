@@ -124,7 +124,14 @@ preview also has a car / bicycle / walking switcher that writes `NavSettings.rou
 (the settings collector in the ViewModel re-fetches the route through `requestRoute`, which does not
 rebind TTS or reverse-geocode again the way `selectDestination` does), and shows the arrival clock time
 (`navigation/ArrivalTime.kt`, pure). `ui/RoutingProfiles.kt` is the one list of offered costing
-models, shared with the Settings picker.
+models, shared with the Settings picker. Under the switcher, one row (`ui/RouteOptions.kt`,
+`RouteOptionsRow`) reads "Route options", or "Avoid: Tolls, Ferries" while an avoidance is on so a
+longer route explains itself; it opens `RouteOptionsDialog`, a switch per avoidance the profile
+offers (`Settings.offeredAvoidances`, pure: all three for the motor costings, ferries only
+otherwise), written through `NavSettings.setAvoid` like the Settings switches, which list the same
+`offeredAvoidances`. One row rather than a chip per option, because the switcher already takes the
+full width at large font sizes and a chip row would hide its last chip off-screen. The labels
+(`Avoidance.labelRes()` full, `shortLabelRes()` for the row) and pictograms live in the same file.
 
 **Idle location only runs in the foreground.** The ViewModel outlives a backgrounded Activity, so
 its 1 Hz `locationUpdates` collection is gated on `hasLocationPermission && isInForeground`;
@@ -298,12 +305,14 @@ the mockable `android.jar` throws `Stub!`.
 `StateFlow<Settings>` so they can be unit-tested without Android. The store holds: guidance language (`null` = device locale), voice on/off, routing profile,
 units (first-launch default from `DistanceUnits.forLocale`: the phone's "Measurement system"
 regional preference, which Android 14+ appends to the default locale as the `ms` unicode extension,
-else the region: US/GB/LR/MM → miles), the Appearance `themeMode` (System / Light / Dark), plus the session-only `simulateDriving` (debug builds; shown under Settings > Developer when
+else the region: US/GB/LR/MM → miles), the three avoidances (motorways, tolls, ferries; off by
+default), the Appearance `themeMode` (System / Light / Dark), plus the session-only `simulateDriving` (debug builds; shown under Settings > Developer when
 `showDeveloperOptions`, never persisted, and additionally gated on `BuildConfig.DEBUG` in
 `startNavigation`). It also owns the one-shot `consumeFirstLaunchHint()` flag behind the
 first-launch snackbar. Consumers observe `state` rather than reading preferences: `VoiceGuidance` collects it to
 mute/unmute and re-point the TTS voice, `NavigationViewModel` collects it to re-fetch a pending
-route preview, and `NavigationScreen` reads it for units formatting. Writes only go through the
+route preview (when the profile or `ValhallaRouteProvider.optionsJson` changes, so any new request
+option is covered without touching the ViewModel), and `NavigationScreen` reads it for units formatting. Writes only go through the
 setters — including Ferrostar's own mute button, whose `toggleMute()` is overridden to write
 `voiceEnabled` instead of flipping the observer, so the button, the settings switch and the stored
 value cannot diverge. `settings/Settings.kt` is pure and unit-tested; `NavSettings` is Android-only and its `load` only
@@ -356,6 +365,15 @@ Ferrostar's `WellKnownRouteProvider.Valhalla` is converted into a native `RouteA
 included) and builds a fresh adapter from the current `NavSettings`, reusing Ferrostar's request
 generation and response parsing. Note Ferrostar's `toJson` helper is `internal`; the options JSON
 is built with `org.json`.
+
+**Avoidances are preferences, not exclusions.** `optionsJson` sends them as
+`costing_options.<profile>.use_highways` / `use_tolls` / `use_ferry` = 0: Valhalla then routes
+around motorways, tolls and ferries as far as it can, but still uses them when there is no other
+way, so a trip that needs a ferry or a toll bridge does not fail. The `exclude_*` options would fail
+such a request instead. Motorways and tolls only exist in the motor costings
+(`Settings.MOTOR_COSTINGS`: `Settings.offeredAvoidances` drops those two for the others, so neither
+the Settings screen nor the preview offers them); ferries apply to every profile. Nothing avoided means no `costing_options` at all, so the server keeps its
+defaults.
 
 **Units in Ferrostar's own views.** `NavigationViewComponentBuilder.Default()` formats distances for
 the device locale with no injection point, so `NavigationScreen` supplies `withInstructionsView` /

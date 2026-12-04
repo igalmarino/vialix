@@ -99,6 +99,21 @@ class ValhallaRouteProvider(
             put("units", settings.units.valhallaUnits)
             put("language", settings.resolvedLanguageTag())
             if (alternates > 0) put("alternates", alternates)
+            costingOptions(settings)?.let { put("costing_options", JSONObject().put(settings.routingProfile, it)) }
         }.toString()
+
+        /**
+         * The avoidances as Valhalla preferences (`use_* = 0`): strongly avoided, still taken when
+         * there is no other way, unlike the `exclude_*` options that fail the request instead.
+         * `null` when nothing is avoided, so the server keeps its own defaults.
+         */
+        private fun costingOptions(settings: Settings): JSONObject? {
+            val motor = settings.avoidsMotorRoads
+            val options = JSONObject()
+            if (motor && settings.avoidHighways) options.put("use_highways", 0.0)
+            if (motor && settings.avoidTolls) options.put("use_tolls", 0.0)
+            if (settings.avoidFerries) options.put("use_ferry", 0.0)
+            return options.takeIf { it.length() > 0 }
+        }
     }
 }
